@@ -1,5 +1,5 @@
 //
-//  todoApp.swift
+//  ToDoApp.swift
 //  todo
 //
 //  Created by Andrey on 18/12/2026.
@@ -8,7 +8,7 @@
 import SwiftUI
 
 @main
-struct todoApp: App {
+struct ToDoApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
