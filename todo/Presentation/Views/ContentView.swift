@@ -89,7 +89,13 @@ struct ContentView: View {
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 16) {
+            VStack(spacing: 20) {
+                Text("todo")
+                    .font(.system(size: 38, weight: .black, design: .rounded))
+                    .italic()
+                    .tracking(-1.5)
+                    .frame(maxWidth: .infinity)
+
                 VStack(alignment: .leading, spacing: 8) {
                     Text("New activity")
                         .font(.headline)
@@ -123,6 +129,10 @@ struct ContentView: View {
                         ).isEmpty)
                     }
                 }
+                .padding(14)
+                .background(.regularMaterial)
+                .clipShape(RoundedRectangle(cornerRadius: 16))
+                .padding(.top, 60)
 
                 ScrollView {
                     VStack(spacing: 20) {
@@ -262,7 +272,7 @@ struct ContentView: View {
                 .scrollDismissesKeyboard(.interactively)
             }
             .padding(.horizontal)
-            .padding(.top, 8)
+            .padding(.top, 14)
             .onChange(of: records) { _, updatedRecords in
                 guard let data = try? JSONEncoder().encode(updatedRecords) else { return }
                 UserDefaults.standard.set(data, forKey: Self.recordsStorageKey)
