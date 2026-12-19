@@ -3,6 +3,7 @@ import SwiftUI
 
 struct ContentView: View {
     @State private var activityName = ""
+    @State private var activityComment = ""
     @State private var activeActivity: ActiveActivity?
     @State private var records: [ActivityRecord] = []
 
@@ -74,15 +75,34 @@ struct ContentView: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
 
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text("Comment")
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+
+                            TextEditor(text: $activityComment)
+                                .frame(minHeight: 70, maxHeight: 110)
+                                .padding(4)
+                                .overlay {
+                                    RoundedRectangle(cornerRadius: 8)
+                                        .stroke(.secondary.opacity(0.25))
+                                }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+
                         Button(role: .destructive) {
                             let record = ActivityRecord(
                                 number: active.number,
                                 title: active.title,
+                                comment: activityComment.trimmingCharacters(
+                                    in: .whitespacesAndNewlines
+                                ),
                                 startTime: active.startTime,
                                 endTime: Date()
                             )
 
                             records.append(record)
+                            activityComment = ""
                             activeActivity = nil
                         } label: {
                             Label("Finish", systemImage: "stop.fill")
@@ -125,6 +145,13 @@ struct ContentView: View {
                                 )
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
+
+                                if !record.comment.isEmpty {
+                                    Text(record.comment)
+                                        .font(.body)
+                                        .foregroundStyle(.secondary)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
                             }
 
                             Divider()

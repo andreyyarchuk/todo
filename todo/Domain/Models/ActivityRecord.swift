@@ -4,6 +4,7 @@ struct ActivityRecord: Identifiable {
     let id = UUID()
     let number: Int
     let title: String
+    let comment: String
     let startTime: Date
     let endTime: Date
 
