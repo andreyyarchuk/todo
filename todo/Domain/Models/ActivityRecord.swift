@@ -13,9 +13,8 @@ struct ActivityRecord: Identifiable, Codable, Equatable {
     }
 
     static func formatDuration(from startTime: Date, to endTime: Date) -> String {
-        let startMinute = Int(startTime.timeIntervalSince1970 / 60)
-        let endMinute = Int(endTime.timeIntervalSince1970 / 60)
-        let totalMinutes = max(0, endMinute - startMinute)
+        let seconds = max(0, Int(endTime.timeIntervalSince(startTime)))
+        let totalMinutes = seconds == 0 ? 0 : max(1, seconds / 60)
         let hours = totalMinutes / 60
         let minutes = totalMinutes % 60
 
