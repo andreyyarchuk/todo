@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ActivityRecordRow: View {
     let record: ActivityRecord
+    let onDelete: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -11,9 +12,20 @@ struct ActivityRecordRow: View {
 
                 Spacer()
 
-                Text(record.duration)
-                    .font(.subheadline)
-                    .foregroundStyle(.blue)
+                VStack(spacing: 2) {
+                    Text(record.duration)
+                        .font(.subheadline)
+                        .foregroundStyle(.blue)
+
+                    Button(action: onDelete) {
+                        Image(systemName: "trash")
+                            .foregroundStyle(.gray)
+                            .frame(width: 44, height: 40)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Delete entry #\(record.number)")
+                }
             }
 
             Text(

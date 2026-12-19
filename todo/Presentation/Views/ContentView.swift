@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ContentView: View {
     @StateObject private var viewModel = ActivityViewModel()
+    @State private var recordToDelete: ActivityRecord?
 
     var body: some View {
         NavigationStack {
@@ -29,7 +30,9 @@ struct ContentView: View {
                             )
                         }
 
-                        ActivityHistoryView(records: viewModel.todayRecords)
+                        ActivityHistoryView(records: viewModel.todayRecords) { record in
+                            recordToDelete = record
+                        }
                     }
                 }
                 .scrollDismissesKeyboard(.interactively)
@@ -37,6 +40,23 @@ struct ContentView: View {
             .padding(.horizontal, AppStyle.horizontalInset)
             .padding(.top, AppStyle.topInset)
         }
+        .overlay {
+            if let record = recordToDelete {
+                DeleteConfirmationDialog(
+                    recordTitle: record.title,
+                    onConfirm: {
+                        viewModel.deleteRecord(id: record.id)
+                        recordToDelete = nil
+                    },
+                    onCancel: {
+                        recordToDelete = nil
+                    }
+                )
+                .transition(.opacity.combined(with: .scale(scale: 0.96)))
+                .zIndex(1)
+            }
+        }
+        .animation(.easeInOut(duration: 0.2), value: recordToDelete != nil)
     }
 }
 

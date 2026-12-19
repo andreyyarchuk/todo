@@ -56,4 +56,9 @@ final class ActivityViewModel: ObservableObject {
         store.saveRecords(records)
         cancelActivity()
     }
+
+    func deleteRecord(id: UUID) {
+        records.removeAll { $0.id == id }
+        store.saveRecords(records)
+    }
 }
