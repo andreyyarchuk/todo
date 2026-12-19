@@ -13,29 +13,40 @@ struct ContentView: View {
                     .tracking(-1.5)
                     .frame(maxWidth: .infinity)
 
-                ActivityComposerView(
-                    activityName: $viewModel.activityName,
-                    isActivityActive: viewModel.activeActivity != nil,
-                    onStart: viewModel.startActivity
-                )
+                if viewModel.activeActivity == nil {
+                    ActivityComposerView(
+                        activityName: $viewModel.activityName,
+                        isActivityActive: false,
+                        onStart: viewModel.startActivity
+                    )
+                }
 
-                ScrollView {
-                    VStack(spacing: AppStyle.screenSpacing) {
-                        if let activity = viewModel.activeActivity {
-                            ActiveActivityCard(
-                                activity: activity,
-                                comment: $viewModel.activityComment,
-                                onCancel: viewModel.cancelActivity,
-                                onFinish: viewModel.finishActivity
-                            )
+                ScrollViewReader { scrollProxy in
+                    ScrollView {
+                        VStack(spacing: AppStyle.screenSpacing) {
+                            if let activity = viewModel.activeActivity {
+                                ActiveActivityCard(
+                                    activity: activity,
+                                    comment: $viewModel.activityComment,
+                                    onCancel: viewModel.cancelActivity,
+                                    onFinish: viewModel.finishActivity
+                                )
+                                .id("active-activity-card")
+                            }
+
+                            ActivityHistoryView(records: viewModel.todayRecords) { record in
+                                recordToDelete = record
+                            }
                         }
-
-                        ActivityHistoryView(records: viewModel.todayRecords) { record in
-                            recordToDelete = record
+                    }
+                    .scrollDismissesKeyboard(.interactively)
+                    .onChange(of: viewModel.activeActivity != nil) { _, isActive in
+                        guard isActive else { return }
+                        withAnimation {
+                            scrollProxy.scrollTo("active-activity-card", anchor: .top)
                         }
                     }
                 }
-                .scrollDismissesKeyboard(.interactively)
             }
             .padding(.horizontal, AppStyle.horizontalInset)
             .padding(.top, AppStyle.topInset)

@@ -14,14 +14,15 @@ struct ActivityComposerView: View {
                 .textFieldStyle(.roundedBorder)
                 .disabled(isActivityActive)
 
-            if !isActivityActive {
-                Button(action: onStart) {
-                    Label("Start", systemImage: "play.fill")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.borderedProminent)
-                .disabled(activityName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            Button(action: onStart) {
+                Label("Start", systemImage: "play.fill")
+                    .frame(maxWidth: .infinity)
             }
+            .buttonStyle(.borderedProminent)
+            .disabled(
+                isActivityActive
+                    || activityName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            )
         }
         .padding(AppStyle.cardPadding)
         .background(.regularMaterial)
