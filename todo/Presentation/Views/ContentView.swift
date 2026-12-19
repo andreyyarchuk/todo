@@ -166,26 +166,48 @@ struct ContentView: View {
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
 
-                        Button(role: .destructive) {
-                            let record = ActivityRecord(
-                                number: active.number,
-                                title: active.title,
-                                comment: activityComment.trimmingCharacters(
-                                    in: .whitespacesAndNewlines
-                                ),
-                                startTime: active.startTime,
-                                endTime: Date()
-                            )
+                        GeometryReader { geometry in
+                            let spacing: CGFloat = 8
+                            let availableWidth = geometry.size.width - spacing
 
-                            records.append(record)
-                            activityComment = ""
-                            activeActivity = nil
-                        } label: {
-                            Label("Finish", systemImage: "stop.fill")
-                                .frame(maxWidth: .infinity)
+                            HStack(spacing: spacing) {
+                                Button {
+                                    activityComment = ""
+                                    activeActivity = nil
+                                } label: {
+                                    Image(systemName: "trash")
+                                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                        .contentShape(Rectangle())
+                                }
+                                .accessibilityLabel("Cancel activity")
+                                .buttonStyle(.borderedProminent)
+                                .tint(.red)
+                                .frame(width: availableWidth / 4)
+
+                                Button {
+                                    let record = ActivityRecord(
+                                        number: active.number,
+                                        title: active.title,
+                                        comment: activityComment.trimmingCharacters(
+                                            in: .whitespacesAndNewlines
+                                        ),
+                                        startTime: active.startTime,
+                                        endTime: Date()
+                                    )
+
+                                    records.append(record)
+                                    activityComment = ""
+                                    activeActivity = nil
+                                } label: {
+                                    Label("Finish", systemImage: "checkmark")
+                                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                }
+                                .buttonStyle(.borderedProminent)
+                                .tint(.green)
+                                .frame(width: availableWidth * 3 / 4)
+                            }
                         }
-                        .buttonStyle(.borderedProminent)
-                        .tint(.red)
+                        .frame(height: 50)
                     }
                     .padding()
                     .frame(maxWidth: .infinity)
