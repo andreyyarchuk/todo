@@ -1,6 +1,6 @@
 import Foundation
 
-struct ActivityRecord: Identifiable {
+struct ActivityRecord: Identifiable, Codable {
     let id = UUID()
     let number: Int
     let title: String

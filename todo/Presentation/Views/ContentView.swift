@@ -5,7 +5,74 @@ struct ContentView: View {
     @State private var activityName = ""
     @State private var activityComment = ""
     @State private var activeActivity: ActiveActivity?
-    @State private var records: [ActivityRecord] = []
+    #if DEBUG
+    @State private var records = Self.loadInitialRecords()
+    #else
+    @State private var records = Self.loadInitialRecords()
+    #endif
+
+    private static let recordsStorageKey = "activityRecords"
+
+    private static func loadInitialRecords() -> [ActivityRecord] {
+        if let data = UserDefaults.standard.data(forKey: recordsStorageKey),
+           let savedRecords = try? JSONDecoder().decode([ActivityRecord].self, from: data) {
+            return savedRecords
+        }
+
+        #if DEBUG
+        return loadDebugRecords()
+        #else
+        return []
+        #endif
+    }
+
+    #if DEBUG
+    private struct DebugRecord: Decodable {
+        let number: Int
+        let title: String
+        let comment: String
+        let startMinute: Int
+        let endMinute: Int
+    }
+
+    private static func loadDebugRecords() -> [ActivityRecord] {
+        guard
+            let url = Bundle.main.url(forResource: "activities", withExtension: "json")
+                ?? Bundle.main.url(
+                    forResource: "activities",
+                    withExtension: "json",
+                    subdirectory: "DebugData"
+                ),
+            let data = try? Data(contentsOf: url),
+            let entries = try? JSONDecoder().decode([DebugRecord].self, from: data)
+        else {
+            return []
+        }
+
+        let calendar = Calendar.current
+        let today = calendar.dateComponents([.year, .month, .day], from: Date())
+
+        func time(_ minuteOfDay: Int) -> Date {
+            calendar.date(from: DateComponents(
+                year: today.year,
+                month: today.month,
+                day: today.day,
+                hour: minuteOfDay / 60,
+                minute: minuteOfDay % 60
+            )) ?? Date()
+        }
+
+        return entries.map { entry in
+            ActivityRecord(
+                number: entry.number,
+                title: entry.title,
+                comment: entry.comment,
+                startTime: time(entry.startMinute),
+                endTime: time(entry.endMinute)
+            )
+        }
+    }
+    #endif
 
     private var todayRecords: [ActivityRecord] {
         records.filter {
@@ -163,6 +230,10 @@ struct ContentView: View {
             }
             .padding()
             .navigationTitle("todo")
+            .onChange(of: records) { _, updatedRecords in
+                guard let data = try? JSONEncoder().encode(updatedRecords) else { return }
+                UserDefaults.standard.set(data, forKey: Self.recordsStorageKey)
+            }
         }
     }
 }

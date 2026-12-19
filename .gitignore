@@ -5,3 +5,6 @@
 **/DerivedData/
 **/build/
 *.xcuserstate
+
+# Local-only debug fixtures; never commit personal or sample activity data
+/todo/DebugData/
