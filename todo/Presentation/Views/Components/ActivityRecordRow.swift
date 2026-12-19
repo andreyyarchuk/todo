@@ -3,6 +3,7 @@ import SwiftUI
 struct ActivityRecordRow: View {
     let record: ActivityRecord
     let onDelete: () -> Void
+    let onEdit: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -25,6 +26,15 @@ struct ActivityRecordRow: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Delete entry #\(record.number)")
+
+                    Button(action: onEdit) {
+                        Image(systemName: "pencil")
+                            .foregroundStyle(.gray)
+                            .frame(width: 44, height: 40)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Edit entry #\(record.number)")
                 }
             }
 

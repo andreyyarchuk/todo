@@ -3,6 +3,7 @@ import SwiftUI
 struct ActivityHistoryView: View {
     let records: [ActivityRecord]
     let onDelete: (ActivityRecord) -> Void
+    let onEdit: (ActivityRecord) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: AppStyle.cardSpacing) {
@@ -18,6 +19,8 @@ struct ActivityHistoryView: View {
                 ForEach(records) { record in
                     ActivityRecordRow(record: record) {
                         onDelete(record)
+                    } onEdit: {
+                        onEdit(record)
                     }
                     Divider()
                 }

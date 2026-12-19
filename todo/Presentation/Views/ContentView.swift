@@ -3,6 +3,7 @@ import SwiftUI
 struct ContentView: View {
     @StateObject private var viewModel = ActivityViewModel()
     @State private var recordToDelete: ActivityRecord?
+    @State private var recordToEdit: ActivityRecord?
 
     var body: some View {
         NavigationStack {
@@ -34,9 +35,15 @@ struct ContentView: View {
                                 .id("active-activity-card")
                             }
 
-                            ActivityHistoryView(records: viewModel.todayRecords) { record in
-                                recordToDelete = record
-                            }
+                            ActivityHistoryView(
+                                records: viewModel.todayRecords,
+                                onDelete: { record in
+                                    recordToDelete = record
+                                },
+                                onEdit: { record in
+                                    recordToEdit = record
+                                }
+                            )
                         }
                     }
                     .scrollDismissesKeyboard(.interactively)
@@ -50,6 +57,12 @@ struct ContentView: View {
             }
             .padding(.horizontal, AppStyle.horizontalInset)
             .padding(.top, AppStyle.topInset)
+        }
+        .sheet(item: $recordToEdit) { record in
+            EditActivitySheet(record: record) { updatedRecord in
+                viewModel.updateRecord(updatedRecord)
+                recordToEdit = nil
+            }
         }
         .overlay {
             if let record = recordToDelete {

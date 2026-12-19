@@ -61,4 +61,10 @@ final class ActivityViewModel: ObservableObject {
         records.removeAll { $0.id == id }
         store.saveRecords(records)
     }
+
+    func updateRecord(_ updatedRecord: ActivityRecord) {
+        guard let index = records.firstIndex(where: { $0.id == updatedRecord.id }) else { return }
+        records[index] = updatedRecord
+        store.saveRecords(records)
+    }
 }
