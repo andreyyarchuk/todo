@@ -19,9 +19,23 @@ struct EditActivitySheet: View {
         _comment = State(initialValue: record.comment)
     }
 
+    private var validationMessage: String? {
+        let now = Date()
+        if startTime > now {
+            return "Start date and time can’t be in the future."
+        }
+        if endTime > now {
+            return "End date and time can’t be in the future."
+        }
+        if endTime < startTime {
+            return "End time must be the same as or later than the start time."
+        }
+        return nil
+    }
+
     private var canSave: Bool {
         !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            && endTime >= startTime
+            && validationMessage == nil
     }
 
     var body: some View {
@@ -35,14 +49,40 @@ struct EditActivitySheet: View {
                     DatePicker(
                         "Started",
                         selection: $startTime,
+                        in: ...Date(),
                         displayedComponents: [.date, .hourAndMinute]
                     )
+                    .onChange(of: startTime) { oldValue, newValue in
+                        let startDateChanged = !Calendar.current.isDate(
+                            oldValue,
+                            inSameDayAs: newValue
+                        )
+
+                        if startDateChanged {
+                            endTime = Calendar.current.date(
+                                byAdding: .minute,
+                                value: 5,
+                                to: newValue
+                            ) ?? newValue
+                        }
+                    }
 
                     DatePicker(
                         "Finished",
                         selection: $endTime,
+                        in: ...Date(),
                         displayedComponents: [.date, .hourAndMinute]
                     )
+
+                    if let validationMessage {
+                        Label(
+                            validationMessage,
+                            systemImage: "exclamationmark.triangle.fill"
+                        )
+                        .font(.footnote)
+                        .foregroundStyle(.red)
+                        .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
 
                 Section("Comment") {

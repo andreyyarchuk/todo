@@ -8,7 +8,7 @@ struct ActivityRecord: Identifiable, Codable, Equatable {
     let startTime: Date
     let endTime: Date
 
-    init(
+    nonisolated init(
         id: UUID = UUID(),
         number: Int,
         title: String,

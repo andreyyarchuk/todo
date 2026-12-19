@@ -8,3 +8,9 @@
 
 # Local-only debug fixtures; never commit personal or sample activity data
 /todo/DebugData/
+
+# Local SQLite databases and journals
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.sqlite-journal
