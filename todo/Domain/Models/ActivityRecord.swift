@@ -1,6 +1,6 @@
 import Foundation
 
-struct ActivityRecord: Identifiable, Codable {
+struct ActivityRecord: Identifiable, Codable, Equatable {
     let id = UUID()
     let number: Int
     let title: String
@@ -9,14 +9,21 @@ struct ActivityRecord: Identifiable, Codable {
     let endTime: Date
 
     var duration: String {
-        let seconds = Int(endTime.timeIntervalSince(startTime))
-        let hours = seconds / 3600
-        let minutes = (seconds % 3600) / 60
+        Self.formatDuration(from: startTime, to: endTime)
+    }
+
+    static func formatDuration(from startTime: Date, to endTime: Date) -> String {
+        let seconds = max(0, Int(endTime.timeIntervalSince(startTime)))
+        let totalMinutes = seconds == 0 ? 0 : max(1, seconds / 60)
+        let hours = totalMinutes / 60
+        let minutes = totalMinutes % 60
 
         if hours > 0 {
             return "\(hours) hr \(minutes) min"
-        } else {
+        } else if minutes > 0 {
             return "\(minutes) min"
+        } else {
+            return "0 min"
         }
     }
 }

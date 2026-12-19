@@ -138,6 +138,15 @@ struct ContentView: View {
                         Text("Started: \(active.startTime.formatted(date: .omitted, time: .shortened))")
                             .foregroundStyle(.secondary)
 
+                        TimelineView(.periodic(from: .now, by: 1)) { context in
+                            Text(ActivityRecord.formatDuration(
+                                from: active.startTime,
+                                to: context.date
+                            ))
+                            .font(.title3.monospacedDigit())
+                            .foregroundStyle(.blue)
+                        }
+
                         Text("Entry #\(active.number)")
                             .font(.caption)
                             .foregroundStyle(.secondary)
